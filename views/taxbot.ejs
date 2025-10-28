@@ -5,8 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title><%= title %></title>
         <link rel="stylesheet" href="/css/style.css">
-        <script src="/js/voiceAssistant.js" defer></script>
-        <script src="/js/taxbotVoice.js" defer></script>
+    <!-- Single combined voice assistant for TaxBot -->
+    <script src="/js/taxbotVoice.js" defer></script>
         <style>
         .chat-container {
             max-width: 800px;
@@ -24,10 +24,6 @@
             text-align: center;
         }
         
-                <button id="voice-assistant-btn" title="AI Voice Assistant" style="position:absolute;top:10px;right:10px;padding:0.5rem 1rem;border-radius:50%;background:#2563eb;color:#fff;border:none;box-shadow:0 2px 8px rgba(37,99,235,0.12);cursor:pointer;font-size:1.2rem;z-index:200;">
-                    <span aria-label="Voice Assistant" style="font-size:1.5rem;">🎤</span>
-                </button>
-                <span id="voice-assistant-status" style="position:absolute;top:50px;right:10px;background:#fff;color:#2563eb;padding:0.3rem 0.8rem;border-radius:0.5rem;box-shadow:0 2px 8px rgba(37,99,235,0.12);font-size:1rem;z-index:200;"></span>
         .chat-messages {
             height: 400px;
             overflow-y: auto;
@@ -91,15 +87,12 @@
     </style>
 </head>
     <body>
+    <!-- Single voice assistant UI (handles navigation + tax questions) -->
     <div id="voice-assistant-container" style="position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
-        <button id="voice-assistant-btn" title="AI Voice Assistant" style="padding:0.7rem 1.2rem;border-radius:50%;background:#2563eb;color:#fff;border:none;box-shadow:0 2px 12px rgba(37,99,235,0.18);cursor:pointer;font-size:1.5rem;">
-            <span aria-label="Voice Assistant" style="font-size:2rem;">🎤</span>
+        <button id="voice-assistant-btn" title="Voice Assistant" aria-label="Voice Assistant" style="padding:0.8rem;border-radius:50%;background:#2563eb;color:#fff;border:none;box-shadow:0 6px 18px rgba(37,99,235,0.18);cursor:pointer;font-size:1.4rem;">
+            <span aria-hidden="true" style="font-size:1.3rem;">🎤</span>
         </button>
-        <span id="voice-assistant-status" style="background:#fff;color:#2563eb;padding:0.4rem 1rem;border-radius:0.7rem;box-shadow:0 2px 12px rgba(37,99,235,0.18);font-size:1.1rem;max-width:220px;text-align:right;"></span>
-        <button id="taxbot-voice-btn" title="Ask TaxBot by Voice" style="margin-top:0.5rem;padding:0.7rem 1.2rem;border-radius:50%;background:#10b981;color:#fff;border:none;box-shadow:0 2px 12px rgba(16,185,129,0.18);cursor:pointer;font-size:1.5rem;">
-            <span aria-label="TaxBot Voice" style="font-size:2rem;">🗣️</span>
-        </button>
-        <span id="taxbot-voice-status" style="background:#fff;color:#10b981;padding:0.4rem 1rem;border-radius:0.7rem;box-shadow:0 2px 12px rgba(16,185,129,0.18);font-size:1.1rem;max-width:220px;text-align:right;"></span>
+        <span id="voice-assistant-status" role="status" aria-live="polite" style="background:#fff;color:#2563eb;padding:0.35rem 0.9rem;border-radius:0.6rem;box-shadow:0 2px 12px rgba(37,99,235,0.18);font-size:0.95rem;max-width:260px;text-align:right;display:block;"></span>
     </div>
     <nav class="navbar">
         <div class="nav-container">
@@ -107,6 +100,7 @@
             <div class="nav-links">
                 <a href="/">Home</a>
                 <% if (user) { %>
+                    <span style="margin-right:0.8rem;color:#374151;font-weight:600;">Signed in as <%= user.name || user.userid %></span>
                     <a href="/dashboard">Dashboard</a>
                     <a href="/auth/logout">Logout</a>
                 <% } else { %>
@@ -131,6 +125,12 @@
             <div class="suggestion-chip" onclick="askQuestion('Old vs New regime?')">Old vs New regime?</div>
             <div class="suggestion-chip" onclick="askQuestion('How to claim HRA?')">How to claim HRA?</div>
             <div class="suggestion-chip" onclick="askQuestion('What is Form-16?')">What is Form-16?</div>
+            <div class="suggestion-chip" onclick="askQuestion('How do I check my refund status?')">How do I check my refund status?</div>
+            <div class="suggestion-chip" onclick="askQuestion('What documents are needed to file ITR?')">Documents needed to file ITR</div>
+            <div class="suggestion-chip" onclick="askQuestion('What is the due date for filing ITR?')">ITR due date</div>
+            <div class="suggestion-chip" onclick="askQuestion('How do I claim HRA while living with parents?')">HRA when living with parents</div>
+            <div class="suggestion-chip" onclick="askQuestion('Which investments qualify under 80C?')">Investments under 80C</div>
+            <div class="suggestion-chip" onclick="askQuestion('How is tax calculated on capital gains?')">Tax on capital gains</div>
         </div>
         
         <div class="chat-input">

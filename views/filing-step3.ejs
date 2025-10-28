@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo"><span class="taxmate-animated">Tax Mate</span></div>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span style="margin-right:0.8rem;color:#374151;font-weight:600;">Signed in as <%= user.name || user.userid %></span>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/auth/logout">Logout</a>
+                <% } else { %>
+                    <a href="/auth/login">Login</a>
+                    <a href="/auth/register">Register</a>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="form-container filing-container">
+            <h1>Step 3: Recommendations & Validation</h1>
+            <p class="mt-1" style="color:#6b7280;">We scanned your documents and prepared a preliminary recommendation. Review the detected values and continue.</p>
+
+            <div class="feature-card mt-2">
+                <h3>Uploaded Documents</h3>
+                <% if (filingData && filingData.form16) { %>
+                    <p>Form-16 detected: <strong><%= filingData.form16 %></strong></p>
+                    <p><a href="/uploads/<%= filingData.form16 %>" target="_blank">View uploaded Form-16</a></p>
+                <% } else { %>
+                    <p style="color:#6b7280;">No Form-16 uploaded. You can go back and upload or enter details manually.</p>
+                <% } %>
+            </div>
+
+            <div class="feature-card mt-2">
+                <h3>Detected / Entered Income</h3>
+                <div class="form-row">
+                    <label>Salary:</label>
+                    <div><%= (filingData && filingData.salary) ? ('₹' + Number(filingData.salary).toLocaleString()) : '-' %></div>
+                </div>
+                <div class="form-row">
+                    <label>Other Income:</label>
+                    <div><%= (filingData && filingData.otherIncome) ? ('₹' + Number(filingData.otherIncome).toLocaleString()) : '-' %></div>
+                </div>
+            </div>
+
+            <form action="/filing/step3" method="POST" style="margin-top:1rem;">
+                <!-- Hidden fields to preserve any values if needed -->
+                <input type="hidden" name="_continue" value="1">
+                <div style="display:flex;gap:0.5rem;">
+                    <a href="/filing/step2" class="btn btn-secondary">Back to Upload / Manual Entry</a>
+                    <button type="submit" class="btn btn-primary">Save & Continue to Comparison</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

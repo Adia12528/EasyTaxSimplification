@@ -19,19 +19,300 @@
     </nav>
 
     <div class="form-container">
-        <h1>🧮 Tax Calculator</h1>
-        <p style="color: #6b7280; margin-bottom: 2rem;">Advanced tax calculation tools</p>
+        <h1>🧮 Smart Tax Calculator</h1>
+        <p style="color: #6b7280; margin-bottom: 1.5rem;">Fill the required fields below for an instant estimate. Use the advanced section to tweak brackets or download results.</p>
 
-        <div style="background: white; border-radius: 1rem; padding: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-            <h3>Coming Soon</h3>
-            <p>Our advanced tax calculator with regime comparison and investment optimization is under development.</p>
-            <p>In the meantime, you can use our Tax Planner for basic calculations.</p>
-        </div>
+        <div class="calculator-grid">
+            <form id="smartCalcForm" class="calc-input" onsubmit="return false;">
+                <h3>Personal Information <small class="muted">(optional)</small></h3>
 
-        <div style="text-align: center; margin-top: 2rem;">
-            <a href="/planner" class="btn btn-primary">Use Tax Planner</a>
-            <a href="/dashboard" class="btn btn-secondary" style="margin-left: 1rem;">Back to Dashboard</a>
+                <div class="form-group">
+                    <label>Full Name <span class="help" title="Optional - helps identify the saved calculation">?</span></label>
+                    <input type="text" id="fullName" class="form-control" placeholder="e.g. Priya Singh" />
+                </div>
+
+                <div class="form-group">
+                    <label>Taxpayer Status <span class="help" title="Filing status used for standard deduction presets">?</span></label>
+                    <select id="filingStatus" class="form-control">
+                        <option value="single">Single</option>
+                        <option value="married">Married</option>
+                        <option value="head">Head of Household</option>
+                    </select>
+                </div>
+
+                <div class="form-group two-col">
+                    <div>
+                        <label>Age</label>
+                        <input type="number" id="age" min="0" class="form-control" />
+                    </div>
+                    <div>
+                        <label>Country / Region <span class="help" title="Select region to load default deductions and brackets">?</span></label>
+                        <select id="region" class="form-control">
+                            <option value="india">India</option>
+                            <option value="default">Default</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Income Details</h3>
+                <div class="form-group">
+                    <label>Annual Gross Income (required)</label>
+                    <input type="number" id="grossIncome" class="form-control" placeholder="e.g. 1200000" required />
+                </div>
+                <div class="form-group">
+                    <label>Other Income</label>
+                    <input type="number" id="otherIncome" class="form-control" placeholder="Bonuses, rental, freelance" />
+                </div>
+                <div class="form-group">
+                    <label>Pre-Tax Deductions</label>
+                    <input type="number" id="preTax" class="form-control" placeholder="Retirement, health premiums" />
+                </div>
+
+                <h3>Deductions & Credits</h3>
+                <div class="form-group">
+                    <label>Standard Deduction</label>
+                    <input type="number" id="stdDeductionCalc" class="form-control" placeholder="Auto-filled by region/status" />
+                </div>
+                <div class="form-group">
+                    <label>Itemized Deductions</label>
+                    <input type="number" id="itemized" class="form-control" placeholder="Mortgage interest, donations" />
+                </div>
+                <div class="form-group">
+                    <label>Tax Credits</label>
+                    <input type="number" id="taxCredits" class="form-control" placeholder="Child tax credit, education credits" />
+                </div>
+
+                <h3>Other (Optional)</h3>
+                <div class="form-group">
+                    <label>State / Local Tax Rate (%)</label>
+                    <input type="number" id="stateRate" class="form-control" placeholder="e.g. 5" />
+                </div>
+                <div class="form-group">
+                    <label>Additional Income (Capital Gains etc.)</label>
+                    <input type="number" id="additionalIncome" class="form-control" placeholder="Taxed differently" />
+                </div>
+
+                <div class="form-actions">
+                    <button id="calcBtn" class="btn btn-primary">Calculate</button>
+                    <button id="resetCalc" class="btn btn-secondary" type="button">Reset</button>
+                    <button id="downloadBtn" class="btn" type="button">Download CSV</button>
+                    <button id="saveCalc" class="btn" type="button">Save</button>
+                </div>
+
+                <details class="mt-2">
+                    <summary>Advanced: Edit tax brackets / parameters</summary>
+                    <div class="mt-1">
+                        <label>Custom Brackets (JSON array of {threshold,rate} lowest-to-highest)</label>
+                        <textarea id="bracketJson" class="form-control" rows="4" placeholder='e.g. [{"threshold":0,"rate":0},{"threshold":250000,"rate":0.05}]'></textarea>
+                        <div class="muted mt-1">Leave blank to use region defaults.</div>
+                    </div>
+                </details>
+            </form>
+
+            <section class="calc-result">
+                <h3>Results</h3>
+                <div class="result-grid">
+                    <div>
+                        <div class="result-item"><div class="label">Total Taxable Income</div><div id="resTaxable" class="value">-</div></div>
+                        <div class="result-item"><div class="label">Tax before Credits</div><div id="resBefore" class="value">-</div></div>
+                        <div class="result-item"><div class="label">Tax Credits Applied</div><div id="resCredits" class="value">-</div></div>
+                        <div class="result-item"><div class="label">Total Tax Due</div><div id="resTotal" class="value highlight">-</div></div>
+                        <div class="result-item"><div class="label">Refund / Owed</div><div id="resOwed" class="value">-</div></div>
+                        <div class="tax-burden">
+                            <div class="label">Effective Tax Burden <span id="effRate" class="effective-rate">-</span></div>
+                            <div class="progress"><div id="burdenFill" class="fill" style="width:0%"></div></div>
+                        </div>
+                        <div class="suggestions-panel" id="suggestionsPanel">
+                            <h5>Suggestions</h5>
+                            <ul id="suggestionsList">
+                                <li>Run a calculation to see tailored suggestions.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="bracket-chart">
+                            <div class="chart-title">Tax Bracket Breakdown</div>
+                            <div id="bracketBreakdown" class="bracket-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-2">
+                    <h4>Tax Tips</h4>
+                    <ul id="taxTips" class="muted">
+                        <li>Maximize eligible retirement contributions to reduce taxable income.</li>
+                        <li>Review charitable contributions before filing to claim deductions.</li>
+                        <li>Check available tax credits — they reduce tax liability directly.</li>
+                    </ul>
+                </div>
+            </section>
         </div>
     </div>
+
+    <script>
+        // Helper: format currency
+        function fmt(n){ return '₹' + Number(n||0).toLocaleString(); }
+
+        // Defaults: per-region standard deduction and tax brackets
+        const regionDefaults = {
+            india: {
+                std: 50000,
+                brackets: [
+                    {threshold:0, rate:0},
+                    {threshold:250000, rate:0.05},
+                    {threshold:500000, rate:0.2},
+                    {threshold:1000000, rate:0.3}
+                ]
+            },
+            default: {
+                std: 0,
+                brackets: [
+                    {threshold:0, rate:0},
+                    {threshold:10000, rate:0.1},
+                    {threshold:40000, rate:0.2},
+                    {threshold:80000, rate:0.3}
+                ]
+            }
+        };
+
+        function parseBracketsFromJson(text){
+            try { const arr = JSON.parse(text); if (Array.isArray(arr)) return arr.map(x=>({threshold: Number(x.threshold||0), rate: Number(x.rate||0)})).sort((a,b)=>a.threshold-b.threshold); }
+            catch(e) { return null; }
+            return null;
+        }
+
+        function computeTaxFromBrackets(taxable, brackets){
+            taxable = Math.max(0, Math.round(taxable));
+            let remaining = taxable;
+            let tax = 0;
+            for (let i = brackets.length - 1; i >= 0; i--){
+                const lower = brackets[i].threshold;
+                const rate = brackets[i].rate;
+                if (remaining > lower){
+                    const amount = remaining - lower;
+                    tax += amount * rate;
+                    remaining = lower;
+                }
+            }
+            return Math.round(tax);
+        }
+
+        function updateStdDeduction(){
+            const region = document.getElementById('region').value;
+            const filing = document.getElementById('filingStatus').value;
+            let std = (regionDefaults[region] && regionDefaults[region].std) || 0;
+            // Example: small adjustment by filing status for demo
+            if (filing === 'married') std = Math.round(std * 1.2);
+            document.getElementById('stdDeductionCalc').value = std;
+        }
+
+        document.getElementById('region').addEventListener('change', updateStdDeduction);
+        document.getElementById('filingStatus').addEventListener('change', updateStdDeduction);
+        updateStdDeduction();
+
+        document.getElementById('calcBtn').addEventListener('click', async () => {
+            const gross = Number(document.getElementById('grossIncome').value) || 0;
+            if (!gross || gross <= 0){ alert('Please enter a valid Annual Gross Income'); return; }
+            const other = Number(document.getElementById('otherIncome').value) || 0;
+            const preTax = Number(document.getElementById('preTax').value) || 0;
+            const std = Number(document.getElementById('stdDeductionCalc').value) || 0;
+            const item = Number(document.getElementById('itemized').value) || 0;
+            const credits = Number(document.getElementById('taxCredits').value) || 0;
+            const stateRate = Number(document.getElementById('stateRate').value) || 0;
+            const extra = Number(document.getElementById('additionalIncome').value) || 0;
+
+            const region = document.getElementById('region').value;
+            let brackets = regionDefaults[region] ? regionDefaults[region].brackets.slice() : regionDefaults.default.brackets.slice();
+            const customJson = document.getElementById('bracketJson').value.trim();
+            if (customJson){ const parsed = parseBracketsFromJson(customJson); if (parsed) brackets = parsed; }
+
+            const payload = { gross, other, preTax, std, item, credits, stateRate, extra, region, brackets };
+            try {
+                const resp = await fetch('/api/calculate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!resp.ok) throw new Error('server');
+                const data = await resp.json();
+                if (data && data.success) {
+                    // fill from server
+                    document.getElementById('resTaxable').textContent = fmt(data.taxable);
+                    document.getElementById('resBefore').textContent = fmt(data.totalBeforeCredits);
+                    document.getElementById('resCredits').textContent = fmt(credits);
+                    document.getElementById('resTotal').textContent = fmt(data.afterCredits);
+                    document.getElementById('resOwed').textContent = (data.afterCredits>0?('You owe '+fmt(data.afterCredits)):('Refund '+fmt(Math.abs(data.afterCredits))));
+                    // breakdown
+                    const breakdown = document.getElementById('bracketBreakdown'); breakdown.innerHTML = '';
+                    (data.breakdown||[]).forEach(b => {
+                        const row = document.createElement('div'); row.className = 'bracket-row';
+                        row.innerHTML = `<div class="bracket-range">₹${Number(b.lower).toLocaleString()}+</div><div class="bracket-amount">Taxed: ₹${Number(b.amount).toLocaleString()}</div><div class="bracket-tax">@ ${Math.round(Number(b.rate)*100)}% → ₹${Number(b.taxPart).toLocaleString()}</div>`;
+                        breakdown.appendChild(row);
+                    });
+                    window._lastCalc = { inputs: payload, results: { taxable: data.taxable, baseTax: data.baseTax, stateTax: data.stateTax, totalBeforeCredits: data.totalBeforeCredits, afterCredits: data.afterCredits } };
+                    // Effective tax rate and progress bar
+                    const eff = Math.round((data.afterCredits / (payload.gross || 1)) * 10000)/100;
+                    document.getElementById('effRate').textContent = (isFinite(eff) ? eff + '%' : '-');
+                    const pct = Math.min(100, Math.round((data.afterCredits / Math.max(1, payload.gross)) * 100));
+                    document.getElementById('burdenFill').style.width = pct + '%';
+                    // Suggestions
+                    const suggestions = [];
+                    if ((payload.item||0) > (payload.std||0)) suggestions.push('Consider itemizing deductions — your itemized deductions exceed the standard deduction.');
+                    if ((payload.credits||0) > 0) suggestions.push('You have tax credits available — ensure documentation to claim them.');
+                    if (eff > 20) suggestions.push('Consider tax-saving investments or consulting a planner — effective rate is relatively high.');
+                    const sl = document.getElementById('suggestionsList'); sl.innerHTML = '';
+                    if (suggestions.length) suggestions.forEach(s => { const li = document.createElement('li'); li.textContent = s; sl.appendChild(li); });
+                    else { sl.innerHTML = '<li>No quick suggestions — you appear optimized.</li>'; }
+                } else {
+                    throw new Error('calc');
+                }
+            } catch (e) {
+                // fallback to client-side calculation if API fails
+                const taxable = Math.max(0, gross + other + extra - preTax - std - item);
+                const baseTax = computeTaxFromBrackets(taxable, brackets);
+                const stateTax = Math.round(baseTax * (stateRate/100));
+                const totalBeforeCredits = baseTax + stateTax;
+                const afterCredits = Math.max(0, totalBeforeCredits - credits);
+                document.getElementById('resTaxable').textContent = fmt(taxable);
+                document.getElementById('resBefore').textContent = fmt(totalBeforeCredits);
+                document.getElementById('resCredits').textContent = fmt(credits);
+                document.getElementById('resTotal').textContent = fmt(afterCredits);
+                document.getElementById('resOwed').textContent = afterCredits>0?('You owe '+fmt(afterCredits)):('Refund '+fmt(Math.abs(afterCredits)));
+                const breakdownEl = document.getElementById('bracketBreakdown'); breakdownEl.innerHTML = '';
+                let remaining = taxable; for (let i = brackets.length - 1; i >= 0; i--){ const lower = brackets[i].threshold; const rate = brackets[i].rate; if (remaining>lower){ const amount = remaining-lower; const taxPart = Math.round(amount*rate); const row=document.createElement('div'); row.className='bracket-row'; row.innerHTML=`<div class="bracket-range">₹${lower.toLocaleString()}+</div><div class="bracket-amount">Taxed: ₹${amount.toLocaleString()}</div><div class="bracket-tax">@ ${Math.round(rate*100)}% → ₹${taxPart.toLocaleString()}</div>`; breakdownEl.appendChild(row); remaining=lower; } }
+                window._lastCalc = { inputs: payload, results: { taxable, baseTax, stateTax, totalBeforeCredits, afterCredits } };
+            }
+        });
+
+        document.getElementById('resetCalc').addEventListener('click', () => {
+            document.getElementById('smartCalcForm').reset(); updateStdDeduction();
+            document.getElementById('resTaxable').textContent = '-';
+            document.getElementById('resBefore').textContent = '-';
+            document.getElementById('resCredits').textContent = '-';
+            document.getElementById('resTotal').textContent = '-';
+            document.getElementById('resOwed').textContent = '-';
+            document.getElementById('bracketBreakdown').innerHTML = '';
+            window._lastCalc = null;
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const payload = window._lastCalc || { inputs: {}, results: {} };
+            const csv = [];
+            csv.push(['Field','Value']);
+            for (const k in payload.inputs) csv.push([k, String(payload.inputs[k])]);
+            for (const k in payload.results) csv.push([k, String(payload.results[k])]);
+            const csvContent = csv.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""') }"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'tax-calculation.csv'; document.body.appendChild(a); a.click(); a.remove();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('saveCalc').addEventListener('click', async () => {
+            if (!window._lastCalc) { alert('Please run a calculation first.'); return; }
+            try {
+                const resp = await fetch('/api/save', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(window._lastCalc) });
+                const data = await resp.json();
+                if (data && data.success) alert('Calculation saved.'); else alert('Save failed.');
+            } catch (e) { alert('Save failed.'); }
+        });
+    </script>
 </body>
 </html>

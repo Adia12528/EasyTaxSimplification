@@ -48,11 +48,67 @@ class TaxBot {
     addBotMessage(message, isThinking = false) {
         const messageDiv = document.createElement('div');
         messageDiv.className = 'message bot-message';
-        messageDiv.textContent = message;
-        if (isThinking) {
-            messageDiv.style.fontStyle = 'italic';
-            messageDiv.style.color = '#6b7280';
+
+        // Support object responses: { text, full, source, url }
+        if (typeof message === 'object' && message !== null) {
+            const { text, full, source, url } = message;
+            const answerP = document.createElement('p');
+            answerP.style.margin = '0 0 0.5rem 0';
+            // Escape and render short answer (first-line)
+            answerP.textContent = text;
+            messageDiv.appendChild(answerP);
+
+            if (full && full !== text) {
+                const more = document.createElement('details');
+                const summary = document.createElement('summary');
+                summary.textContent = 'More details';
+                more.appendChild(summary);
+                const fullP = document.createElement('div');
+                // preserve line breaks
+                fullP.innerHTML = full.replace(/\n/g, '<br>');
+                fullP.style.marginTop = '0.5rem';
+                more.appendChild(fullP);
+                messageDiv.appendChild(more);
+            }
+
+            if (source || url) {
+                const footer = document.createElement('div');
+                footer.style.marginTop = '0.6rem';
+                footer.style.fontSize = '0.85rem';
+                footer.style.opacity = '0.9';
+                footer.style.display = 'flex';
+                footer.style.gap = '0.6rem';
+                footer.style.alignItems = 'center';
+
+                if (source) {
+                    const badge = document.createElement('span');
+                    badge.textContent = source.toUpperCase();
+                    badge.style.background = '#eef2ff';
+                    badge.style.color = '#1e3a8a';
+                    badge.style.padding = '0.15rem 0.5rem';
+                    badge.style.borderRadius = '0.4rem';
+                    badge.style.fontWeight = '700';
+                    footer.appendChild(badge);
+                }
+                if (url) {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = 'Read source';
+                    link.style.color = '#2563eb';
+                    footer.appendChild(link);
+                }
+                messageDiv.appendChild(footer);
+            }
+        } else {
+            messageDiv.textContent = message;
+            if (isThinking) {
+                messageDiv.style.fontStyle = 'italic';
+                messageDiv.style.color = '#6b7280';
+            }
         }
+
         this.chatContainer.appendChild(messageDiv);
         this.scrollToBottom();
     }
@@ -90,15 +146,67 @@ class TaxBot {
             }
         }
         
-        // Check for related terms
-        if (lowerMessage.includes('tax') || lowerMessage.includes('income')) {
-            return "I can help you with tax calculations, deductions, regime comparison, and filing procedures. Could you be more specific about what you'd like to know?";
+        // If we reach here, it's a non-matching question. Attempt a web knowledge lookup
+        // if message is extremely short / ambiguous, ask for a bit more detail before looking up
+        if (message.length <= 3) {
+            return "Could you provide a bit more detail so I can look up the best answer? For example: 'How is long-term capital gains taxed in India?'.";
         }
-        
-        if (lowerMessage.includes('investment') || lowerMessage.includes('save')) {
-            return "For tax savings, consider Section 80C options like PPF, ELSS, or insurance. Section 80D offers benefits for health insurance. Would you like details about specific investment options?";
+
+        try {
+            const resp = await fetch(`/api/knowledge?q=${encodeURIComponent(message)}`);
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && (data.source === 'ddg' || data.source === 'wikipedia') && data.text) {
+                    const full = data.text;
+
+                    // Lightweight synthesis: extract sentences, prioritize those containing query keywords
+                    const sentences = full.match(/[^.!?]+[.!?]?/g) || [full];
+                    // normalize and get keywords from message (remove small words)
+                    const kw = message.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+
+                    // score sentences by keyword matches and position
+                    const scored = sentences.map((s, idx) => {
+                        const sl = s.toLowerCase();
+                        let score = Math.max(0, 10 - idx); // prefer earlier sentences
+                        kw.forEach(k => { if (sl.includes(k)) score += 5; });
+                        return { s: s.trim(), score };
+                    });
+
+                    scored.sort((a,b) => b.score - a.score);
+                    // take top 3 unique sentences for concise answer
+                    const picked = [];
+                    const seen = new Set();
+                    for (let i=0;i<scored.length && picked.length < 3;i++) {
+                        const t = scored[i].s.replace(/\s+/g,' ');
+                        if (!seen.has(t) && t.length > 20) { seen.add(t); picked.push(t); }
+                    }
+                    // Fallback: use first sentence(s)
+                    if (picked.length === 0) {
+                        picked.push((sentences[0] || full).trim());
+                    }
+
+                    const concise = picked[0];
+
+                    // Build a crafted detailed answer: concise intro + supporting bullets + suggestion
+                    const support = picked.slice(1);
+                    let detailed = concise;
+                    if (support.length) {
+                        detailed += '\n\nDetails:\n';
+                        support.forEach(s => { detailed += `• ${s}\n`; });
+                    }
+                    // Append a short actionable suggestion when possible
+                    detailed += '\nFor specific steps or calculations, provide relevant details (income, dates, amounts) and I can compute or guide you through them.';
+
+                    return { text: concise, full: detailed, source: data.source, url: data.url };
+                }
+                if (data && data.source === 'none') {
+                    return "I couldn't find a direct answer on the web. Could you provide more details or try a different phrasing?";
+                }
+            }
+        } catch (e) {
+            console.warn('Knowledge lookup failed:', e);
         }
-        
+
         return "I understand you're asking about taxes. For more specific assistance, please provide details about:\n• Your income range\n• Current investments\n• Specific deductions you're considering\nOr ask about: Section 80C, HRA, Old vs New regime, Form-16, etc.";
     }
 }

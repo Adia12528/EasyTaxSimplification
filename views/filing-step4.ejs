@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo"><span class="taxmate-animated">Tax Mate</span></div>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span style="margin-right:0.8rem;color:#374151;font-weight:600;">Signed in as <%= user.name || user.userid %></span>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/auth/logout">Logout</a>
+                <% } else { %>
+                    <a href="/auth/login">Login</a>
+                    <a href="/auth/register">Register</a>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="form-container filing-container">
+            <h1>Old vs New Regime Comparison</h1>
+            <p class="mt-1" style="color:#6b7280;">Enter minimal details below and click <strong>Compare Regimes</strong> to see which regime saves you more tax.</p>
+
+            <div class="compare-grid mt-2">
+                <div class="input-card">
+                    <h3>Inputs</h3>
+                    <form id="compareForm">
+                        <div class="input-row">
+                            <label>Gross Annual Income *</label>
+                            <input id="income" type="number" min="0" class="form-group" placeholder="e.g. 1200000" required value="<%= filingData && filingData.salary ? filingData.salary : (filingData && filingData.income ? filingData.income : '') %>" />
+                        </div>
+                        <div class="input-row">
+                            <label>Age</label>
+                            <input id="age" type="number" min="0" class="form-group" placeholder="e.g. 30" />
+                        </div>
+                        <div class="input-row">
+                            <label>Standard Deduction</label>
+                            <input id="stdDeduction" type="number" min="0" class="form-group" placeholder="e.g. 50000" value="<%= filingData && filingData.std ? filingData.std : '' %>" />
+                        </div>
+                        <div class="input-row">
+                            <label>80C Investments</label>
+                            <input id="ded80c" type="number" min="0" class="form-group" placeholder="e.g. 150000" value="<%= filingData && (filingData.ded80c || filingData['80c'] || filingData.sec80c) ? (filingData.ded80c || filingData['80c'] || filingData.sec80c) : '' %>" />
+                        </div>
+                        <div class="input-row">
+                            <label>80D Health Insurance</label>
+                            <input id="ded80d" type="number" min="0" class="form-group" placeholder="e.g. 25000" value="<%= filingData && filingData.ded80d ? filingData.ded80d : '' %>" />
+                        </div>
+                        <div class="input-row">
+                            <label>HRA Exemption</label>
+                            <input id="hra" type="number" min="0" class="form-group" placeholder="e.g. 60000" value="<%= filingData && filingData.hra ? filingData.hra : '' %>" />
+                        </div>
+                        <div class="input-row">
+                            <label>Home Loan Interest</label>
+                            <input id="homeLoan" type="number" min="0" class="form-group" placeholder="e.g. 100000" value="<%= filingData && (filingData.homeInterest || filingData.homeLoan) ? (filingData.homeInterest || filingData.homeLoan) : '' %>" />
+                        </div>
+                        <div class="input-row">
+                            <label>Education Loan Interest</label>
+                            <input id="eduLoan" type="number" min="0" class="form-group" placeholder="e.g. 20000" value="<%= filingData && filingData.eduLoan ? filingData.eduLoan : '' %>" />
+                        </div>
+                        <div class="input-row">
+                            <label>80G Donations</label>
+                            <input id="ded80g" type="number" min="0" class="form-group" placeholder="e.g. 5000" value="<%= filingData && filingData.ded80g ? filingData.ded80g : '' %>" />
+                        </div>
+                        <div class="input-row">
+                            <label>Other Deductions</label>
+                            <input id="otherDed" type="number" min="0" class="form-group" placeholder="e.g. 0" value="<%= filingData && filingData.otherDed ? filingData.otherDed : '' %>" />
+                        </div>
+
+                        <div class="input-actions">
+                            <button type="button" id="compareBtn" class="btn btn-primary">Compare Regimes</button>
+                            <button type="button" id="resetBtn" class="btn btn-secondary">Reset</button>
+                        </div>
+                        <div id="formError" class="alert alert-warning" style="display:none;margin-top:0.75rem;"></div>
+                    </form>
+                </div>
+
+                <div class="result-card">
+                    <h3>Comparison</h3>
+                    <div id="results" class="mt-1">
+                        <div class="result-row">
+                            <div>
+                                <strong>Old Regime</strong>
+                                <div class="muted">Taxable income: <span id="oldTaxable">-</span></div>
+                            </div>
+                            <div class="result-amount">
+                                <div>Tax before cess: <span id="oldBase">-</span></div>
+                                <div>Final tax payable: <span id="oldFinal">-</span></div>
+                            </div>
+                        </div>
+
+                        <div class="result-row">
+                            <div>
+                                <strong>New Regime</strong>
+                                <div class="muted">Taxable income: <span id="newTaxable">-</span></div>
+                            </div>
+                            <div class="result-amount">
+                                <div>Tax before cess: <span id="newBase">-</span></div>
+                                <div>Final tax payable: <span id="newFinal">-</span></div>
+                            </div>
+                        </div>
+
+                        <div class="summary mt-2">
+                            <div class="better" id="betterRegime">Better regime: -</div>
+                            <div class="savings" id="savingsText">Savings: -</div>
+                        </div>
+
+                        <div class="bar-chart mt-2">
+                            <div class="bar-label">Tax payable comparison</div>
+                            <div class="bars">
+                                <div class="bar-item">
+                                    <div class="bar-title">Old</div>
+                                    <div class="bar"><div id="oldBar" class="bar-fill" style="width:0%"></div></div>
+                                    <div class="bar-value" id="oldBarVal">-</div>
+                                </div>
+                                <div class="bar-item">
+                                    <div class="bar-title">New</div>
+                                    <div class="bar"><div id="newBar" class="bar-fill" style="width:0%"></div></div>
+                                    <div class="bar-value" id="newBarVal">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                            <a href="/features/planner" class="btn btn-secondary">Open Planner</a>
+                            <button id="viewRecBtn" type="button" class="btn btn-primary">View Recommendations</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Quick Filing Recommendation Panel -->
+        <% if (quickFiling) { %>
+            <section class="form-container filing-container mt-1">
+                <div style="background:#ecfeff;border-radius:0.75rem;padding:1rem;border:1px solid #bff0ec;">
+                    <h3 style="margin:0 0 0.5rem 0;">Quick Filing — Instant Comparison & Recommendation</h3>
+                    <p style="margin:0 0 0.5rem 0;color:#065f46;">We pre-filled your inputs and ran an instant Old vs New comparison to help you pick the best regime.</p>
+                    <div style="display:flex;gap:0.5rem;align-items:center;">
+                        <button id="saveRecBtn" class="btn btn-primary">Save Recommendation</button>
+                        <a href="/filing/review" class="btn btn-secondary">Go to Review</a>
+                    </div>
+                </div>
+            </section>
+        <% } %>
+        <!-- Recommendations Modal -->
+        <div id="recModal" class="rec-modal">
+            <div class="rec-modal__content">
+                <div class="rec-modal__header">
+                    <h2 class="rec-modal__title">Recommendations & Features</h2>
+                    <button id="closeRec" class="rec-modal__close">✕</button>
+                </div>
+                <p class="mt-1" style="color:#6b7280;margin-top:0;">Here are tools and features to help with your filing and regime choice. Open any to see details.</p>
+                <div class="rec-modal__grid">
+                    <a href="/features/planner" class="modal-feature">
+                        <div style="font-size:1.05rem; font-weight:700;">📊 Planner</div>
+                        <small style="color:#6b7280;">Compare regimes and plan investments</small>
+                        <ul class="modal-features mt-1">
+                            <li>Side-by-side Old vs New regime projection</li>
+                            <li>Scenario planning for investments & deductions</li>
+                            <li>Estimated potential tax savings per investment</li>
+                            <li>Save and compare multiple scenarios</li>
+                        </ul>
+                    </a>
+
+                    <a href="/calculator" class="modal-feature">
+                        <div style="font-size:1.05rem; font-weight:700;">🧮 Calculator</div>
+                        <small style="color:#6b7280;">Run custom tax calculations</small>
+                        <ul class="modal-features mt-1">
+                            <li>Toggle Old/New regimes instantly</li>
+                            <li>Detailed tax slab breakdown and cess</li>
+                            <li>Include salary, business, capital gains inputs</li>
+                            <li>Export calculation summary</li>
+                        </ul>
+                    </a>
+
+                    <a href="/filing/step3" class="modal-feature">
+                        <div style="font-size:1.05rem; font-weight:700;">💡 Recommendations</div>
+                        <small style="color:#6b7280;">Personalized tips based on your inputs</small>
+                        <ul class="modal-features mt-1">
+                            <li>Personalized deduction suggestions</li>
+                            <li>Actionable checklist to reduce tax liability</li>
+                            <li>Estimated refund and payment guidance</li>
+                            <li>Links to claim forms and documentation help</li>
+                        </ul>
+                    </a>
+
+                    <a href="/documents/upload" class="modal-feature">
+                        <div style="font-size:1.05rem; font-weight:700;">📄 Upload Documents</div>
+                        <small style="color:#6b7280;">Upload Form-16 and receipts</small>
+                        <ul class="modal-features mt-1">
+                            <li>Upload Form-16, salary slips, and receipts</li>
+                            <li>Automatic data extraction & mapping (OCR)</li>
+                            <li>Document verification and status tracking</li>
+                            <li>Secure storage and version history</li>
+                        </ul>
+                    </a>
+
+                    <a href="/security" class="modal-feature">
+                        <div style="font-size:1.05rem; font-weight:700;">🔒 Security</div>
+                        <small style="color:#6b7280;">Learn about data protection</small>
+                        <ul class="modal-features mt-1">
+                            <li>Encryption in transit & at rest</li>
+                            <li>Role-based access controls and sessions</li>
+                            <li>Data retention policies & DPDP compliance</li>
+                            <li>Audit logs and secure backups</li>
+                        </ul>
+                    </a>
+
+                    <a href="/support" class="modal-feature">
+                        <div style="font-size:1.05rem; font-weight:700;">🧑‍💼 Support</div>
+                        <small style="color:#6b7280;">Contact human support</small>
+                        <ul class="modal-features mt-1">
+                            <li>AI TaxBot for instant answers</li>
+                            <li>Request human support (ticketing)</li>
+                            <li>Comprehensive FAQs and guides</li>
+                            <li>Phone & email support options</li>
+                        </ul>
+                    </a>
+                </div>
+                <div class="rec-modal__footer">
+                    <button id="closeRec2" class="btn btn-secondary">Close</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Compute tax per given rules for Old and New regimes
+        function computeTaxForRegime(income, deductions, regime, age) {
+            // taxable income
+            const taxable = Math.max(0, Math.round(income - (regime === 'old' ? deductions : 0)));
+
+            // slabs defined as array of [threshold, rate] with threshold meaning lower bound
+            // Old regime slabs (Rs)
+            const oldSlabs = [
+                [0, 0],
+                [250000, 0.05],
+                [500000, 0.2],
+                [1000000, 0.3]
+            ];
+            // New regime slabs (Rs)
+            const newSlabs = [
+                [0, 0],
+                [300000, 0.05],
+                [600000, 0.1],
+                [900000, 0.15],
+                [1200000, 0.2],
+                [1500000, 0.3]
+            ];
+
+            const slabs = regime === 'old' ? oldSlabs : newSlabs;
+
+            // compute base tax progressively
+            let baseTax = 0;
+            let remaining = taxable;
+            for (let i = slabs.length - 1; i >= 0; i--) {
+                const lower = slabs[i][0];
+                const rate = slabs[i][1];
+                if (remaining > lower) {
+                    const amount = remaining - lower;
+                    baseTax += amount * rate;
+                    remaining = lower;
+                }
+            }
+
+            // Apply rebate rules
+            // Old: ₹12,500 rebate if taxable <= ₹5,00,000
+            if (regime === 'old' && taxable <= 500000) {
+                baseTax = Math.max(0, baseTax - 12500);
+            }
+            // New: ₹25,000 rebate if taxable <= ₹7,00,000
+            if (regime === 'new' && taxable <= 700000) {
+                baseTax = Math.max(0, baseTax - 25000);
+            }
+
+            baseTax = Math.max(0, Math.round(baseTax));
+
+            // health and education cess (4% on base tax)
+            const cess = Math.round(baseTax * 0.04);
+            const totalTax = baseTax + cess;
+
+            return {
+                taxableIncome: Math.max(0, income - (regime === 'old' ? deductions : 0)),
+                baseTax,
+                cess,
+                totalTax
+            };
+        }
+        // Hook compare button: validate and compute
+        document.getElementById('compareBtn').addEventListener('click', function() {
+            const income = Number(document.getElementById('income').value);
+            const age = Number(document.getElementById('age').value) || 0;
+            const stdDed = Number(document.getElementById('stdDeduction').value) || 0;
+            const d80c = Number(document.getElementById('ded80c').value) || 0;
+            const d80d = Number(document.getElementById('ded80d').value) || 0;
+            const hra = Number(document.getElementById('hra').value) || 0;
+            const homeLoan = Number(document.getElementById('homeLoan').value) || 0;
+            const eduLoan = Number(document.getElementById('eduLoan').value) || 0;
+            const d80g = Number(document.getElementById('ded80g').value) || 0;
+            const other = Number(document.getElementById('otherDed').value) || 0;
+
+            const formError = document.getElementById('formError');
+            formError.style.display = 'none';
+
+            // basic validation
+            if (!income || income <= 0) {
+                formError.style.display = 'block';
+                formError.textContent = 'Please enter a valid Gross Annual Income.';
+                return;
+            }
+
+            // Aggregate deductions for old regime: standard deduction + 80C + 80D + HRA + home loan interest + edu loan + 80G + other
+            const totalOldDeductions = (stdDed || 0) + (d80c || 0) + (d80d || 0) + (hra || 0) + (homeLoan || 0) + (eduLoan || 0) + (d80g || 0) + (other || 0);
+
+            // New regime: only standard deduction allowed (per user's request: only standard deduction ₹50,000 allowed)
+            const newStd = Math.min(stdDed || 0, 50000);
+
+            const oldRes = computeTaxForRegime(income, totalOldDeductions, 'old', age);
+            const newRes = computeTaxForRegime(income, newStd, 'new', age);
+
+            // Update results panel with animations
+            animateNumber('#oldBase', oldRes.baseTax);
+            animateNumber('#oldFinal', oldRes.totalTax);
+            animateNumber('#oldTaxable', oldRes.taxableIncome);
+
+            animateNumber('#newBase', newRes.baseTax);
+            animateNumber('#newFinal', newRes.totalTax);
+            animateNumber('#newTaxable', newRes.taxableIncome);
+
+            const betterEl = document.getElementById('betterRegime');
+            const savingsEl = document.getElementById('savingsText');
+            const savings = Math.abs(oldRes.totalTax - newRes.totalTax);
+            const better = oldRes.totalTax < newRes.totalTax ? 'Old Regime' : 'New Regime';
+            betterEl.textContent = `Better regime: ${better}`;
+            savingsEl.textContent = `Savings: ₹${savings.toLocaleString()}`;
+
+
+            // update bars proportionally (avoid divide by zero)
+            const maxVal = Math.max(oldRes.totalTax, newRes.totalTax, 1);
+            const oldPct = Math.round((oldRes.totalTax / maxVal) * 100);
+            const newPct = Math.round((newRes.totalTax / maxVal) * 100);
+            document.getElementById('oldBar').style.width = oldPct + '%';
+            document.getElementById('newBar').style.width = newPct + '%';
+            document.getElementById('oldBarVal').textContent = '₹' + oldRes.totalTax.toLocaleString();
+            document.getElementById('newBarVal').textContent = '₹' + newRes.totalTax.toLocaleString();
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            document.getElementById('compareForm').reset();
+            // reset results
+            ['oldBase','oldFinal','oldTaxable','newBase','newFinal','newTaxable','oldBarVal','newBarVal','oldBar','newBar','betterRegime','savingsText'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === 'oldBar' || id === 'newBar') el.style.width = '0%';
+                else el.textContent = '-';
+            });
+            document.getElementById('formError').style.display = 'none';
+        });
+
+        // Animate number helper
+        function animateNumber(selector, toValue) {
+            const el = document.querySelector(selector);
+            if (!el) return;
+            const from = Number(el.textContent.replace(/[^0-9\-]/g, '')) || 0;
+            const duration = 600;
+            const start = performance.now();
+            requestAnimationFrame(function step(now) {
+                const t = Math.min(1, (now - start) / duration);
+                const value = Math.round(from + (toValue - from) * easeOutCubic(t));
+                el.textContent = (selector.includes('Taxable') || selector.includes('Taxable')) ? '₹' + value.toLocaleString() : '₹' + value.toLocaleString();
+                if (t < 1) requestAnimationFrame(step);
+            });
+        }
+
+        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+    </script>
+    <script>
+        // Auto-run compare if server flagged quickFiling
+        (function() {
+            const quick = <%= JSON.stringify(!!quickFiling) %>;
+            if (!quick) return;
+
+            // small delay to allow fields to be populated
+            setTimeout(() => {
+                const incomeEl = document.getElementById('income');
+                if (!incomeEl || !incomeEl.value || Number(incomeEl.value) <= 0) {
+                    // If income is missing, focus the income field for quick completion
+                    if (incomeEl) {
+                        incomeEl.focus();
+                        const formError = document.getElementById('formError');
+                        formError.style.display = 'block';
+                        formError.textContent = 'Quick filing: please confirm your Gross Annual Income to run the comparison.';
+                    }
+                    return;
+                }
+                // Trigger the compare button programmatically
+                const btn = document.getElementById('compareBtn');
+                if (btn) btn.click();
+            }, 350);
+        })();
+
+        // Save recommendation to session (regime-history)
+        document.getElementById('saveRecBtn') && document.getElementById('saveRecBtn').addEventListener('click', async function() {
+            const income = Number(document.getElementById('income').value);
+            const stdDed = Number(document.getElementById('stdDeduction').value) || 0;
+            const d80c = Number(document.getElementById('ded80c').value) || 0;
+            const d80d = Number(document.getElementById('ded80d').value) || 0;
+            const hra = Number(document.getElementById('hra').value) || 0;
+            const homeLoan = Number(document.getElementById('homeLoan').value) || 0;
+            const eduLoan = Number(document.getElementById('eduLoan').value) || 0;
+            const d80g = Number(document.getElementById('ded80g').value) || 0;
+            const other = Number(document.getElementById('otherDed').value) || 0;
+
+            const totalOldDeductions = stdDed + d80c + d80d + hra + homeLoan + eduLoan + d80g + other;
+            const oldRes = computeTaxForRegime(income, totalOldDeductions, 'old', Number(document.getElementById('age').value) || 0);
+            const newRes = computeTaxForRegime(income, Math.min(stdDed, 50000), 'new', Number(document.getElementById('age').value) || 0);
+
+            const payload = {
+                inputs: { income, age: Number(document.getElementById('age').value) || 0, stdDeduction: stdDed, deductions: { d80c, d80d, hra, homeLoan, eduLoan, d80g, other } },
+                oldTax: oldRes.totalTax,
+                newTax: newRes.totalTax,
+                breakdown: { old: oldRes, new: newRes }
+            };
+
+            try {
+                const r = await fetch('/filing/regime-history/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await r.json();
+                if (r.ok && data && data.success) {
+                    alert('Recommendation saved to history.');
+                } else {
+                    alert('Failed to save recommendation: ' + (data && data.error ? data.error : ('HTTP ' + r.status)));
+                }
+            } catch (err) {
+                console.error('Save recommendation failed', err);
+                alert('Could not save recommendation: ' + (err && err.message ? err.message : 'unknown'));
+            }
+        });
+    </script>
+    <script>
+        // Modal handlers for Recommendations
+        const viewRecBtn = document.getElementById('viewRecBtn');
+        const recModal = document.getElementById('recModal');
+        const closeRec = document.getElementById('closeRec');
+        const closeRec2 = document.getElementById('closeRec2');
+
+        if (viewRecBtn) viewRecBtn.addEventListener('click', () => {
+            recModal.classList.add('show');
+            // trap background scroll
+            document.body.style.overflow = 'hidden';
+            // move focus to modal for accessibility
+            const firstLink = recModal.querySelector('.modal-feature');
+            if (firstLink) firstLink.focus();
+        });
+        function closeModal() {
+            recModal.classList.remove('show');
+            document.body.style.overflow = '';
+            if (viewRecBtn) viewRecBtn.focus();
+        }
+        if (closeRec) closeRec.addEventListener('click', closeModal);
+        if (closeRec2) closeRec2.addEventListener('click', closeModal);
+        // close when clicking outside modal content
+        if (recModal) recModal.addEventListener('click', (e) => {
+            if (e.target === recModal) closeModal();
+        });
+    </script>
+</body>
+</html>

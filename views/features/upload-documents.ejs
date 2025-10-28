@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .upload-list { margin-top:1rem; }
+        .upload-item { padding:0.5rem; border-bottom:1px solid #e5e7eb; display:flex; justify-content:space-between; align-items:center; }
+        .upload-item a { color:#2563eb; text-decoration:none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo"><span class="taxmate-animated">Tax Mate</span></div>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span style="margin-right:0.8rem;color:#374151;font-weight:600;">Signed in as <%= user.name || user.userid %></span>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/auth/logout">Logout</a>
+                <% } else { %>
+                    <a href="/auth/login">Login</a>
+                    <a href="/auth/register">Register</a>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="form-container">
+            <h1>Upload Documents</h1>
+            <p class="mt-1" style="color:#6b7280;">Upload Form-16, salary slips, receipts and other documents. Supported formats: PDF, JPG, PNG. Max 5MB per file.</p>
+
+            <form action="/documents/upload" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="documents">Select documents</label>
+                    <input type="file" name="documents" id="documents" class="form-group" multiple accept=".pdf,image/*" />
+                </div>
+                <button type="submit" class="btn btn-primary">Upload</button>
+                <a href="/documents" class="btn btn-secondary" style="margin-left:0.5rem;">Back to Documents</a>
+            </form>
+
+            <div class="upload-list">
+                <h3 style="margin-top:1.5rem;">Previously uploaded</h3>
+                <% const docs = (session && session.documents) || documents || []; %>
+                <% if (docs && docs.length > 0) { %>
+                    <% docs.forEach(d => { %>
+                        <div class="upload-item">
+                            <div>
+                                <strong><%= d.originalName || d.filename %></strong>
+                                <div style="color:#6b7280; font-size:0.9rem;"><%= d.type || '' %> • <%= d.uploadedAt ? new Date(d.uploadedAt).toLocaleString() : '' %></div>
+                            </div>
+                            <div>
+                                <a href="<%= d.path || ('/uploads/' + d.filename) %>" target="_blank">View</a>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div style="color:#6b7280; margin-top:0.5rem;">No documents uploaded yet.</div>
+                <% } %>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

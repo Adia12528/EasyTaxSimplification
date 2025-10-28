@@ -14,6 +14,7 @@
                 <a href="/">Home</a>
                 <a href="/taxbot">TaxBot</a>
                 <a href="/learn">Learn</a>
+                <span style="margin-right:0.8rem;color:#374151;font-weight:600;">Signed in as <%= user.name || user.userid %></span>
                 <a href="/auth/logout">Logout</a>
             </div>
         </div>
@@ -207,7 +208,7 @@
             <!-- Goal 5: Regime Comparison -->
             <div class="feature-card-modal card-compare">
                 <div class="card-header">
-                    <div class="card-icon">⚖️</div>
+                    <div class="card-icon">⚖</div>
                     <h3 class="card-title">Regime Analyzer</h3>
                 </div>
                 <div class="card-content">
@@ -216,7 +217,7 @@
                 
                 <div class="card-modal">
                     <div class="modal-header">
-                        <h4>⚖️ Regime Analyzer</h4>
+                        <h4>⚖ Regime Analyzer</h4>
                     </div>
                     <div class="modal-content">
                         <p class="modal-description">Make informed decisions with detailed side-by-side comparison of tax regimes and get personalized recommendations based on your financial situation.</p>
@@ -407,7 +408,7 @@
             <!-- Document Vault -->
             <div class="feature-card-modal card-privacy">
                 <div class="card-header">
-                    <div class="card-icon">🗂️</div>
+                    <div class="card-icon">🗂</div>
                     <h3 class="card-title">Document Vault</h3>
                 </div>
                 <div class="card-content">
@@ -416,7 +417,7 @@
                 
                 <div class="card-modal">
                     <div class="modal-header">
-                        <h4>🗂️ Document Vault</h4>
+                        <h4>🗂 Document Vault</h4>
                     </div>
                     <div class="modal-content">
                         <p class="modal-description">Keep all your important tax documents organized and secure in one encrypted location with automatic categorization.</p>
@@ -579,7 +580,7 @@
                     📈 Tax Planner
                 </a>
                 <a href="/settings" class="btn btn-secondary" style="background: transparent; border: 2px solid white;">
-                    ⚙️ Settings
+                    ⚙ Settings
                 </a>
             </div>
         </div>
@@ -657,6 +658,54 @@
                 });
             });
         });
+    </script>
+    <script>
+        // Accessible feature card toggles for dashboard
+        (function() {
+            function setupFeatureCard(card) {
+                if (card.dataset.hasToggle) return;
+                const header = card.querySelector('.card-header');
+                if (!header) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'card-toggle-btn';
+                btn.innerText = 'Details';
+                btn.setAttribute('aria-expanded', 'false');
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = card.classList.toggle('open');
+                    btn.setAttribute('aria-expanded', String(isOpen));
+                });
+                header.appendChild(btn);
+                card.dataset.hasToggle = '1';
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('.feature-card-modal').forEach(setupFeatureCard);
+
+                // Close any open card if clicking outside
+                document.addEventListener('click', (e) => {
+                    document.querySelectorAll('.feature-card-modal.open').forEach(card => {
+                        if (!card.contains(e.target)) {
+                            card.classList.remove('open');
+                            const btn = card.querySelector('.card-toggle-btn');
+                            if (btn) btn.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                });
+
+                // Close on Escape
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.feature-card-modal.open').forEach(card => {
+                            card.classList.remove('open');
+                            const btn = card.querySelector('.card-toggle-btn');
+                            if (btn) btn.setAttribute('aria-expanded', 'false');
+                        });
+                    }
+                });
+            });
+        })();
     </script>
 </body>
 </html>

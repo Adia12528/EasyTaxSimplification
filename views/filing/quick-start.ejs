@@ -19,26 +19,120 @@
     </nav>
 
     <div class="form-container">
-        <h1>🚀 Quick File</h1>
-        <p style="color: #6b7280; margin-bottom: 2rem;">Start your tax filing in under 5 minutes</p>
+        <style>
+            .quick-hero { display:flex; gap:1.5rem; align-items:center; background:linear-gradient(90deg,#f0f9ff,#ecfeff); padding:1.25rem; border-radius:1rem; margin-bottom:1rem; }
+            .quick-hero .left { flex:1 }
+            .quick-hero .right { width:260px; text-align:center }
+            .feature-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin-top:1rem }
+            .feature-card { background:white; padding:1rem; border-radius:0.75rem; box-shadow:0 6px 14px rgba(2,6,23,0.06); }
+            .steps { display:flex; gap:0.5rem; align-items:center; margin-top:1rem }
+            .step-pill { background:#ecfeff; padding:0.5rem 0.75rem; border-radius:999px; font-weight:700; color:#065f46 }
+            .prep-overlay { position:fixed; inset:0; background:rgba(3,7,18,0.6); display:flex; align-items:center; justify-content:center; z-index:1200; display:none }
+            .prep-card { background:white; padding:1.25rem; border-radius:0.75rem; width:420px; text-align:center }
+            .prep-steps { display:flex; gap:0.5rem; justify-content:center; margin-top:0.75rem }
+            .prep-step { width:64px; height:64px; display:flex; align-items:center; justify-content:center; border-radius:0.5rem; background:#f8fafc; font-weight:700 }
+            .muted-small { color:#6b7280; font-size:0.95rem }
+        </style>
 
-        <div style="background: white; border-radius: 1rem; padding: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-            <h3>Perfect for Salaried Employees</h3>
-            <p>Quick File is designed for individuals with simple tax situations:</p>
-            <ul>
-                <li>Single source of income (Salary)</li>
-                <li>Standard deductions only</li>
-                <li>No complex investments or business income</li>
-            </ul>
-            
-            <div style="text-align: center; margin-top: 2rem;">
-                <a href="/filing/start" class="btn btn-primary">Start Quick Filing</a>
+        <div class="quick-hero">
+            <div class="left">
+                <h1 style="margin:0;">⚡ Quick File — Fastest Path to Filing</h1>
+                <p class="muted-small" style="margin:6px 0 0 0;">5-minute setup • Auto-import • Pre-filled from Form-16 • Instant regime recommendation</p>
+
+                <div class="steps">
+                    <div class="step-pill">5-min setup</div>
+                    <div class="step-pill">Auto-import</div>
+                    <div class="step-pill">One-click review</div>
+                </div>
+            </div>
+            <div class="right">
+                <% if (hasForm16) { %>
+                    <div style="font-weight:700;color:#065f46">Pre-filled from Form-16</div>
+                    <div class="muted-small">We detected a Form-16 in your uploads and can extract salary & TDS</div>
+                <% } else if (previousReturnsExists) { %>
+                    <div style="font-weight:700;color:#065f46">Auto-import available</div>
+                    <div class="muted-small">We can prefill from your prior returns to speed things up</div>
+                <% } else { %>
+                    <div style="font-weight:700;color:#0f172a">Simple & Guided</div>
+                    <div class="muted-small">No documents needed — enter a few details and file quickly</div>
+                <% } %>
             </div>
         </div>
 
-        <div style="text-align: center; margin-top: 2rem;">
-            <a href="/filing/start" class="btn btn-secondary">Use Regular Filing Instead</a>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div style="font-size:1.05rem;font-weight:700;">Side-by-side tax comparison</div>
+                <div class="muted-small">See Old vs New regimes and exact savings instantly.</div>
+            </div>
+            <div class="feature-card">
+                <div style="font-size:1.05rem;font-weight:700;">Automatic best-regime detection</div>
+                <div class="muted-small">Our analyzer recommends the most tax-saving regime for you.</div>
+            </div>
+            <div class="feature-card">
+                <div style="font-size:1.05rem;font-weight:700;">Detailed savings breakdown</div>
+                <div class="muted-small">See per-slab calculations and cess/credits.</div>
+            </div>
+            <div class="feature-card">
+                <div style="font-size:1.05rem;font-weight:700;">Switching & strategy guidance</div>
+                <div class="muted-small">Actionable next steps to optimize your tax position.</div>
+            </div>
+        </div>
+
+        <div style="margin-top:1.25rem; display:flex; gap:0.75rem; align-items:center;">
+            <form id="quickStartForm" action="/filing/quick-start/start" method="POST" style="margin:0;">
+                <button id="startQuickBtn" class="btn btn-primary" type="submit" style="padding:0.75rem 1.25rem; font-size:1rem;">Start Quick Filing</button>
+            </form>
+            <a href="/filing/start" class="btn btn-secondary" style="padding:0.6rem 1rem;">Use Regular Filing</a>
+            <div style="margin-left:auto; color:#6b7280;">Estimated time: <strong>~5 minutes</strong></div>
+        </div>
+
+        <!-- Preparation overlay (animated preview) -->
+        <div id="prepOverlay" class="prep-overlay" aria-hidden="true">
+            <div class="prep-card">
+                <div style="font-size:1.05rem;font-weight:700;">Preparing your Quick File</div>
+                <div class="muted-small" style="margin-top:0.5rem;">We're importing your documents and running the analyzer — this takes a few seconds</div>
+                <div class="prep-steps" style="margin-top:1rem;">
+                    <div class="prep-step" id="ps1">Import</div>
+                    <div class="prep-step" id="ps2">Prefill</div>
+                    <div class="prep-step" id="ps3">Analyze</div>
+                    <div class="prep-step" id="ps4">Ready</div>
+                </div>
+            </div>
         </div>
     </div>
+
+    <script>
+        // QuickStart form: show a short animated preview then submit to server
+        (function(){
+            const form = document.getElementById('quickStartForm');
+            const overlay = document.getElementById('prepOverlay');
+            const steps = ['ps1','ps2','ps3','ps4'].map(id => document.getElementById(id));
+
+            function highlight(idx) {
+                steps.forEach((s,i)=>{
+                    if (!s) return;
+                    s.style.background = i<=idx ? '#bbf7d0' : '#f8fafc';
+                    s.style.transform = i===idx ? 'scale(1.06)' : 'scale(1)';
+                });
+            }
+
+            form.addEventListener('submit', function(e){
+                e.preventDefault();
+                // show overlay
+                overlay.style.display = 'flex';
+                let i = 0;
+                highlight(-1);
+                const t = setInterval(()=>{
+                    highlight(i);
+                    i++;
+                    if (i>steps.length) {
+                        clearInterval(t);
+                        // small delay then submit form to server (normal submit so redirect works)
+                        setTimeout(()=> form.submit(), 450);
+                    }
+                }, 650);
+            });
+        })();
+    </script>
 </body>
 </html>

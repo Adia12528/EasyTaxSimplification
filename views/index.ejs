@@ -10,7 +10,12 @@
 <body>
     <nav class="navbar">
         <div class="nav-container">
-            <div class="nav-logo"><span class="taxmate-animated">Tax Mate</span></div>
+            <div>
+                <div class="nav-logo"><span class="taxmate-animated">Tax Mate</span></div>
+                <% if (user) { %>
+                    <div style="color:#374151;font-weight:600;margin-top:6px;">Signed in as <%= user.name || user.userid %></div>
+                <% } %>
+            </div>
             <div class="nav-links">
                 <% if (user) { %>
                     <a href="/dashboard">Dashboard</a>
@@ -34,6 +39,10 @@
     <main>
         <!-- Hero Section -->
         <section class="hero">
+            <!-- Background video container (videos should be placed in public/videos/). Example names: bg1.mp4, bg2.mp4 -->
+            <div class="hero-video" aria-hidden="true">
+                <video id="heroVideo" muted playsinline preload="auto"></video>
+            </div>
             <div class="hero-content">
                 <h1>File Your Taxes in 15 Minutes</h1>
                 <p>AI-powered tax mate for stress-free, accurate filing and maximum savings</p>
@@ -216,7 +225,7 @@
                     <!-- Goal 5: Regime Comparison -->
                     <div class="feature-card-modal card-compare">
                         <div class="card-header">
-                            <div class="card-icon">⚖️</div>
+                            <div class="card-icon">⚖</div>
                             <h3 class="card-title">Regime Comparison</h3>
                         </div>
                         <div class="card-content">
@@ -225,7 +234,7 @@
                         
                         <div class="card-modal">
                             <div class="modal-header">
-                                <h4>⚖️ Regime Comparison</h4>
+                                <h4>⚖ Regime Comparison</h4>
                             </div>
                             <div class="modal-content">
                                 <p class="modal-description">Make informed decisions with our detailed side-by-side comparison of Old vs New tax regimes and get personalized recommendations.</p>
@@ -418,6 +427,147 @@
                 }
             });
         });
+    </script>
+<script>
+        // Background hero video playlist
+        (function() {
+            const fallback = ['/videos/bg1.mp4','/videos/bg2.mp4','/videos/bg3.mp4'];
+            const videoEl = document.getElementById('heroVideo');
+            if (!videoEl) return;
+
+            let idx = 0;
+            const targetOpacity = 0.28;
+            const crossfade = 500;
+            let playlist = fallback;
+
+            function setSourceAndPlay(src) {
+                videoEl.style.opacity = '0';
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        videoEl.src = src;
+                        videoEl.load();
+                        const p = videoEl.play();
+                        if (p && p.then) {
+                            p.then(() => {
+                                setTimeout(() => videoEl.style.opacity = String(targetOpacity), 80);
+                                resolve(p);
+                            }).catch(err => {
+                                // still set opacity transition but reject
+                                setTimeout(() => videoEl.style.opacity = String(targetOpacity), 80);
+                                reject(err);
+                            });
+                        } else {
+                            // Older browsers may not return a promise
+                            setTimeout(() => videoEl.style.opacity = String(targetOpacity), 80);
+                            resolve();
+                        }
+                    }, crossfade / 2);
+                });
+            }
+
+            // Try to fetch playlist from server
+            fetch('/videos/list').then(r => r.json()).then(list => {
+                if (Array.isArray(list) && list.length) {
+                    // ensure paths are correct and URL-encoded
+                    playlist = list.map(f => '/videos/' + encodeURIComponent(f));
+                    console.log('Hero video playlist from server:', playlist);
+                } else {
+                    console.log('No videos returned from /videos/list, using fallback playlist', playlist);
+                }
+            }).catch((err) => { console.warn('Failed to fetch /videos/list, using fallback', err); }).finally(() => {
+                // Start playback once we've attempted to fetch list
+                if (playlist.length) {
+                    const p = setSourceAndPlay(playlist[idx]);
+                    // if autoplay is blocked, show a small play hint
+                    if (p && p.then) {
+                        p.catch(() => {
+                            showVideoPlayHint();
+                        });
+                    }
+                }
+            });
+
+            videoEl.addEventListener('ended', () => {
+                idx = (idx + 1) % playlist.length;
+                setSourceAndPlay(playlist[idx]);
+            });
+
+            videoEl.addEventListener('error', () => {
+                idx = (idx + 1) % playlist.length;
+                setSourceAndPlay(playlist[idx]);
+            });
+
+            // Log video element errors for easier debugging
+            videoEl.addEventListener('error', (e) => {
+                console.error('Hero video element error event:', e, 'mediaError:', videoEl.error);
+            });
+
+            // Show a small hint to the user to click to enable background playback
+            function showVideoPlayHint() {
+                if (document.getElementById('heroVideoPlayHint')) return;
+                const btn = document.createElement('button');
+                btn.id = 'heroVideoPlayHint';
+                btn.textContent = 'Play background video';
+                btn.className = 'btn btn-secondary';
+                btn.style.position = 'absolute';
+                btn.style.bottom = '18px';
+                btn.style.right = '18px';
+                btn.style.zIndex = 5;
+                btn.addEventListener('click', () => {
+                    videoEl.play().catch(() => {});
+                    btn.remove();
+                });
+                document.querySelector('.hero').appendChild(btn);
+            }
+        })();
+    </script>
+    <script>
+        // Accessible feature card toggles: adds a toggle button to each card for keyboard users
+        (function() {
+            function setupFeatureCard(card) {
+                if (card.dataset.hasToggle) return;
+                const header = card.querySelector('.card-header');
+                if (!header) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'card-toggle-btn';
+                btn.innerText = 'Details';
+                btn.setAttribute('aria-expanded', 'false');
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = card.classList.toggle('open');
+                    btn.setAttribute('aria-expanded', String(isOpen));
+                });
+                header.appendChild(btn);
+                card.dataset.hasToggle = '1';
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('.feature-card-modal').forEach(setupFeatureCard);
+
+                // Close any open card if clicking outside
+                document.addEventListener('click', (e) => {
+                    document.querySelectorAll('.feature-card-modal.open').forEach(card => {
+                        if (!card.contains(e.target)) {
+                            card.classList.remove('open');
+                            const btn = card.querySelector('.card-toggle-btn');
+                            if (btn) btn.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                });
+
+                // Close on Escape
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.feature-card-modal.open').forEach(card => {
+                            card.classList.remove('open');
+                            const btn = card.querySelector('.card-toggle-btn');
+                            if (btn) btn.setAttribute('aria-expanded', 'false');
+                        });
+                    }
+                });
+            });
+        })();
     </script>
 </body>
 </html>

@@ -13,6 +13,20 @@
     animation: taxmateFadeIn 1.2s cubic-bezier(.77,0,.18,1) both;
 }
 
+/* Import fonts for a polished UI */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Merriweather:wght@300;400;700&display=swap');
+
+:root{
+    --bg: #f7fbff;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-2: #10b981;
+    --glass: rgba(255,255,255,0.7);
+    --radius: 12px;
+    --max-width: 1200px;
+}
+
 @keyframes taxmateFadeIn {
     0% { opacity: 0; transform: scale(0.8) translateY(-20px); }
     60% { opacity: 1; transform: scale(1.05) translateY(5px); }
@@ -25,10 +39,14 @@
 }
 
 body {
-    font-family: 'Georgia', 'Times New Roman', Times, serif;
+    font-family: 'Inter', 'Merriweather', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
     line-height: 1.7;
     color: #222;
-    background: repeating-linear-gradient(135deg, #f8f4e3 0px, #f8f4e3 60px, #e9e4d4 60px, #e9e4d4 120px);
+    /* Updated background: soft, eye-catching multi-stop gradient that remains light for good contrast
+       and works well with the existing white card elements. Keeps a fixed attachment for a stable
+       visual feel while scrolling. */
+    background: linear-gradient(135deg, #f0f7ff 0%, #e6fff4 45%, #fff7fb 100%);
+    background-attachment: fixed;
     min-height: 100vh;
     letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
@@ -79,6 +97,41 @@ body {
     padding: 4rem 2rem;
     text-align: center;
     box-shadow: 0 4px 24px rgba(160, 196, 253, 0.12);
+}
+
+/* Hero background video: sits under hero content, covers area, low opacity */
+.hero {
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-video {
+    position: absolute;
+    inset: 0; /* top:0; right:0; bottom:0; left:0 */
+    z-index: 0;
+    pointer-events: none; /* allow clicks through */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-video video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.28; /* default low opacity */
+    transition: opacity 420ms ease-in-out;
+    filter: saturate(0.95) contrast(0.95) brightness(0.92);
+}
+
+.hero-content {
+    position: relative; /* sit above the video */
+    z-index: 1;
+}
+
+/* Reduce heavy motion by disabling video background on small devices (saves bandwidth) */
+@media (max-width: 640px) {
+    .hero-video { display: none; }
 }
 
 .hero-content h1 {
@@ -243,6 +296,31 @@ body {
     visibility: visible;
     transform: translateX(-50%) translateY(10px);
 }
+
+/* Accessible: show modal when parent has .open (used by JS toggle) */
+.feature-card-modal.open .card-modal {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(10px);
+}
+
+/* Toggle button inside card header (added dynamically by JS) */
+.card-toggle-btn {
+    background: transparent;
+    border: 1px solid rgba(37,99,235,0.08);
+    color: var(--accent);
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 0.5rem;
+    transition: all 0.18s ease;
+}
+.card-toggle-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(37,99,235,0.06);
+}
+.card-header { align-items: center; }
 
 .modal-header {
     background: linear-gradient(135deg, #2563eb, #3b82f6);
@@ -616,6 +694,61 @@ body {
 .p-3 { padding: 1.5rem; }
 .p-4 { padding: 2rem; }
 
+/* Smart Calculator Styles */
+.calculator-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.calc-input { background: white; padding: 1rem; border-radius: 12px; box-shadow: 0 8px 30px rgba(2,6,23,0.04); }
+.calc-result { background: linear-gradient(180deg,#fff,#fbfdff); padding: 1rem; border-radius: 12px; box-shadow: 0 6px 20px rgba(2,6,23,0.04); }
+
+.form-control { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #e6eef6; border-radius: 8px; font-size: 0.95rem; }
+.form-group { margin-bottom: 0.85rem; }
+.two-col { display:flex; gap:0.75rem; }
+.two-col > div { flex:1; }
+
+.form-actions { display:flex; gap:0.6rem; margin-top:0.6rem; }
+
+.result-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.result-item { display:flex; justify-content:space-between; align-items:center; padding:0.6rem; border-radius:8px; background:#fff; border:1px solid #eef4fb; margin-bottom:0.5rem; }
+.result-item .label { color:#6b7280; }
+.result-item .value { font-weight:700; color:#0f172a; }
+.result-item .highlight { color:#065f46; font-size:1.1rem; }
+
+.bracket-chart { padding:0.5rem; border-radius:8px; background:#fff; border:1px solid #eef4fb; }
+.bracket-row { display:flex; justify-content:space-between; gap:0.5rem; padding:0.5rem; border-radius:6px; border-bottom:1px dashed #f1f5f9; }
+.bracket-row:last-child { border-bottom:none; }
+.bracket-range { color:#6b7280; font-weight:600; }
+.bracket-amount { color:#0f172a; }
+.bracket-tax { color:#2563eb; font-weight:700; }
+
+.help { display:inline-block; width:18px; height:18px; border-radius:50%; background:#eef2ff; color:#1e3a8a; text-align:center; line-height:18px; font-weight:700; margin-left:6px; cursor:help; }
+
+@media (max-width: 980px) {
+    .calculator-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+}
+
+/* Tax burden progress and suggestions */
+.tax-burden { margin: 0.8rem 0; }
+.tax-burden .label { font-weight:700; color:var(--muted); margin-bottom:0.35rem; }
+.progress { background:#eef6ff; border-radius:999px; height:14px; overflow:hidden; }
+.progress .fill { height:100%; width:0%; background: linear-gradient(90deg,var(--accent),var(--accent-2)); transition: width 600ms cubic-bezier(.22,.9,.27,1); }
+.effective-rate { font-weight:700; color:var(--accent); margin-left:0.5rem; }
+.suggestions-panel { margin-top:0.75rem; padding:0.75rem; background: #fff; border-radius:8px; border:1px solid #eef6fb; }
+.suggestions-panel h5 { margin:0 0 0.5rem 0; }
+.suggestions-panel ul { margin:0; padding-left:1rem; color:var(--muted); }
+
+/* Slightly larger input and button in calc UI */
+.calc-input .form-control { font-size: 1rem; padding:0.75rem; }
+.calc-input .btn { padding:0.6rem 1rem; }
+
+/* subtle card heading */
+.calc-input h3, .calc-result h3 { font-family: 'Merriweather', serif; font-weight:700; color:#0f172a; }
+
 /* File Upload Styles */
 .file-upload {
     border: 2px dashed #d1d5db;
@@ -819,9 +952,268 @@ body {
     animation: spin 1s linear infinite;
 }
 
+/* Recommendations Modal (global) */
+.rec-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+}
+.rec-modal.show { display: flex; }
+.rec-modal__content {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 8px;
+    max-width: 900px;
+    width: min(900px, 96vw);
+    margin: 1rem auto; /* ensure spacing from edges */
+    box-shadow: 0 6px 30px rgba(0,0,0,0.25);
+    box-sizing: border-box;
+    max-height: calc(100vh - 48px); /* keep modal inside viewport with some gap */
+    overflow-y: auto; /* allow internal scrolling */
+}
+.rec-modal__header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:1rem;
+}
+.rec-modal__title { margin:0; font-size:1.25rem; }
+.rec-modal__close {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+.rec-modal__grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap:1rem;
+    margin-top:1rem;
+}
+.modal-feature {
+    padding:1rem;
+    border-radius:6px;
+    background:#f8fafc;
+    text-decoration:none;
+    color:inherit;
+    display:block;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    box-sizing: border-box;
+    min-height:120px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.modal-feature small { display:block; margin-top:0.25rem; }
+.modal-feature .modal-features { margin-top:0.5rem; }
+.modal-feature:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(16,185,129,0.08);
+}
+
+.modal-feature:focus {
+    outline: 3px solid rgba(37,99,235,0.14);
+    transform: translateY(-2px);
+}
+.rec-modal__footer { text-align:right; margin-top:1rem; }
+
+/* Responsive adjustments for the recommendations modal */
+@media (max-width: 900px) {
+    .rec-modal__content { max-width: 92vw; padding: 1rem; }
+    .rec-modal__grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .rec-modal__content { width: 96vw; padding: 0.75rem; max-height: 92vh; }
+    .rec-modal__grid { grid-template-columns: 1fr; gap:0.75rem; }
+    .modal-feature { min-height: auto; padding:0.75rem; }
+    .rec-modal__title { font-size: 1rem; }
+}
+
+/* Filing step container helpers (replace inline styles) */
+.filing-container {
+    padding: 2rem;
+    max-width: 900px;
+    margin: 2rem auto;
+}
+.compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.input-card, .result-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 8px 30px rgba(16,24,40,0.06);
+    border: 1px solid rgba(37,99,235,0.06);
+}
+
+.input-card h3, .result-card h3 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.1rem;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.input-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.9rem;
+}
+
+.input-row label {
+    flex: 0 0 40%;
+    font-weight: 600;
+    color: #334155;
+}
+
+.input-row .form-group {
+    flex: 1 1 auto;
+}
+
+.input-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.muted {
+    color: #6b7280;
+    font-size: 0.95rem;
+}
+
+.result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed #eef2f7;
+}
+
+.result-row:last-child { border-bottom: none; }
+
+.result-amount {
+    text-align: right;
+    color: #0f172a;
+    min-width: 170px;
+}
+
+.result-amount div { margin-bottom: 0.25rem; }
+
+.summary .better {
+    font-weight: 700;
+    color: #065f46;
+}
+
+.summary .savings {
+    color: #0f172a;
+    font-weight: 600;
+}
+
+.bar-chart { padding-top: 0.75rem; }
+
+.bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    align-items: end;
+}
+
+.bar-item { display:flex; flex-direction:column; gap:0.4rem; }
+
+.bar-title { font-size: 0.9rem; color: #334155; font-weight: 700; }
+
+.bar { background: linear-gradient(90deg, #eef2ff, #f0fdf4); border-radius: 999px; height: 18px; overflow: hidden; position: relative; }
+
+.bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #60a5fa, #10b981);
+    border-radius: 999px;
+    width: 0%;
+    transition: width 700ms cubic-bezier(.22,.9,.27,1), background 300ms;
+}
+
+.bar-value { font-size: 0.9rem; color: #0f172a; text-align: right; }
+
+/* Button tweaks inside the compare area */
+.input-card .btn, .result-card .btn { font-size: 0.95rem; padding: 0.6rem 1rem; }
+
+/* subtle focus state for inputs inside compare area */
+.input-card .form-group:focus, .input-card .form-group:focus-visible {
+    border-color: #10b981;
+    box-shadow: 0 6px 20px rgba(16,185,129,0.08);
+}
+
+/* Responsive collapse to single column on smaller screens */
+@media (max-width: 880px) {
+    .compare-grid { grid-template-columns: 1fr; }
+    .result-amount { min-width: auto; text-align:left; }
+    .input-row { flex-direction: column; align-items: stretch; }
+    .input-row label { flex: none; margin-bottom: 0.25rem; }
+    .bars { grid-template-columns: 1fr; }
+}
+
+.results-list div { margin-bottom: 0.5rem; }
+
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+/* Responsive helpers and improvements */
+/* Fluid base font sizing for better cross-device readability */
+html { font-size: 16px; }
+@media (max-width: 1200px) { html { font-size: 15px; } }
+@media (max-width: 768px) { html { font-size: 14px; } }
+@media (max-width: 420px) { html { font-size: 13px; } }
+
+/* Container utility */
+.container { max-width: var(--max-width); margin: 0 auto; padding: 0 1rem; width: 100%; box-sizing: border-box; }
+
+/* Responsive media elements */
+img, picture, svg, video { max-width: 100%; height: auto; display: block; }
+
+/* Responsive table wrapper for horizontal scroll on small screens */
+.table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 0.6rem 0.5rem; border-bottom: 1px solid #f1f5f9; text-align: left; }
+
+/* Make buttons stack on narrow viewports for better tap targets */
+@media (max-width: 480px) {
+    .btn { width: 100%; display: block; box-sizing: border-box; }
+    .hero-buttons { flex-direction: column; }
+}
+
+/* Forms: ensure inputs and controls are easily tappable */
+@media (max-width: 640px) {
+    .form-group input, .form-group select, .form-group textarea { font-size: 0.95rem; padding: 0.75rem; }
+    .file-upload { padding: 1rem; }
+}
+
+/* Card modal responsive behaviour: avoid being off-screen on very small devices */
+@media (max-width: 768px) {
+    .card-modal { position: fixed; left: 50%; transform: translateX(-50%) translateY(10px); top: 10vh; width: min(92vw, 560px); max-height: 78vh; overflow:auto; }
+}
+
+/* Make progress bar and steps wrap nicely */
+@media (max-width: 600px) {
+    .progress-bar { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+}
+
+/* Improve layout spacing for extremely narrow devices */
+@media (max-width: 360px) {
+    .nav-logo { font-size: 1.2rem; }
+    .nav-links a { font-size: 0.9rem; }
+    .hero-content p { font-size: 0.95rem; }
 }
 
 /* Print Styles */
