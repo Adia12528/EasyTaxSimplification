@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo"><span class="taxmate-animated">Tax Mate</span></div>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/taxbot">TaxBot</a>
+                <a href="/learn">Learn</a>
+                <a href="/auth/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="form-container">
+        <!-- Welcome Section -->
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <h1>Welcome back, <%= user.name %>! 👋</h1>
+            <p style="color: #6b7280; font-size: 1.1rem;">Your personalized tax filing dashboard</p>
+            
+            <!-- Quick Stats -->
+            <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 2rem; flex-wrap: wrap;">
+                <div style="text-align: center; padding: 1rem; background: #f0f9ff; border-radius: 0.5rem; min-width: 120px;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #2563eb;">2</div>
+                    <div style="color: #6b7280; font-size: 0.9rem;">Returns Filed</div>
+                </div>
+                <div style="text-align: center; padding: 1rem; background: #f0f9ff; border-radius: 0.5rem; min-width: 120px;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #10b981;">₹15,420</div>
+                    <div style="color: #6b7280; font-size: 0.9rem;">Total Saved</div>
+                </div>
+                <div style="text-align: center; padding: 1rem; background: #f0f9ff; border-radius: 0.5rem; min-width: 120px;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #8b5cf6;">45</div>
+                    <div style="color: #6b7280; font-size: 0.9rem;">Days Left</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Actions Grid - All 7 Goals + Additional Features -->
+        <div class="feature-grid">
+            <!-- Goal 1: Automated Tax Computation -->
+            <div class="feature-card-modal card-automate">
+                <div class="card-header">
+                    <div class="card-icon">🤖</div>
+                    <h3 class="card-title">Smart Tax Calculator</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Automated accurate tax computation from your inputs and documents</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>🤖 Smart Tax Calculator</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Our AI-powered engine automatically calculates your tax liability with precision, handling all income sources and deductions with 99.8% accuracy.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Automatic income calculation from salary, business, and investments</li>
+                            <li>Real-time tax liability updates as you input data</li>
+                            <li>Support for all income sources under Indian tax laws</li>
+                            <li>Advanced error detection and automatic correction</li>
+                            <li>Compliance with latest tax laws and amendments</li>
+                            <li>Detailed breakdown of calculations for transparency</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/filing/start" class="modal-link-item">Start Tax Calculation</a>
+                            <a href="/filing/step2" class="modal-link-item">Upload Income Documents</a>
+                            <a href="/learn#tax-calculation" class="modal-link-item">Calculation Methods Guide</a>
+                            <a href="/taxbot?query=tax+calculation" class="modal-link-item">Get Calculation Help</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/filing/start" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Calculate Tax</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goal 2: Interactive Guidance -->
+            <div class="feature-card-modal card-guidance">
+                <div class="card-header">
+                    <div class="card-icon">💬</div>
+                    <h3 class="card-title">AI TaxBot Guide</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Interactive guidance via chatbot and voice assistant</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>💬 AI TaxBot Guide</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Get personalized, step-by-step guidance through our intelligent chatbot and voice assistant available 24/7 in multiple languages.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Voice and text assistance in English & Hindi</li>
+                            <li>Step-by-step filing guidance with visual aids</li>
+                            <li>Instant answers to complex tax queries</li>
+                            <li>Document explanation and verification help</li>
+                            <li>Personalized tax planning advice</li>
+                            <li>Context-aware responses based on your profile</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/taxbot" class="modal-link-item">Chat with TaxBot</a>
+                            <a href="/taxbot?query=voice" class="modal-link-item">Try Voice Assistant</a>
+                            <a href="/learn#filing-help" class="modal-link-item">Filing Assistance Guide</a>
+                            <a href="/support" class="modal-link-item">Get Human Support</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/taxbot" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Start Chatting</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goal 3: Document Extraction -->
+            <div class="feature-card-modal card-extract">
+                <div class="card-header">
+                    <div class="card-icon">📄</div>
+                    <h3 class="card-title">Smart Document Scan</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Extract key details from Form-16 and salary slips automatically</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>📄 Smart Document Scan</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Upload your tax documents and let our AI extract all necessary information automatically with 95% accuracy, saving hours of manual entry.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Form-16 data extraction with employer details</li>
+                            <li>Salary slip processing and income breakdown</li>
+                            <li>OCR technology for printed and digital documents</li>
+                            <li>Automatic data verification and validation</li>
+                            <li>Support for PDF, JPG, PNG formats</li>
+                            <li>Investment declaration extraction from proofs</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/filing/step2" class="modal-link-item">Upload Documents Now</a>
+                            <a href="/documents/upload" class="modal-link-item">Manage Documents</a>
+                            <a href="/learn#form16-guide" class="modal-link-item">Form-16 Guide</a>
+                            <a href="/support#ocr-help" class="modal-link-item">OCR Troubleshooting</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/filing/step2" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Upload Documents</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goal 4: Personalized Suggestions -->
+            <div class="feature-card-modal card-suggestions">
+                <div class="card-header">
+                    <div class="card-icon">💡</div>
+                    <h3 class="card-title">Smart Recommendations</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Personalized deduction suggestions and missed saving alerts</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>💡 Smart Recommendations</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Our AI analyzes your financial profile to suggest optimal tax-saving strategies and alert you about missed opportunities based on your income and investments.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Personalized deduction optimization for 80C, 80D, etc.</li>
+                            <li>Missed savings opportunity alerts with explanations</li>
+                            <li>Investment recommendation engine</li>
+                            <li>Tax-saving strategy planning</li>
+                            <li>Future tax planning insights</li>
+                            <li>Optimal regime selection guidance</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/filing/step3" class="modal-link-item">View Recommendations</a>
+                            <a href="/dashboard#savings" class="modal-link-item">Check Savings Tips</a>
+                            <a href="/learn#deductions" class="modal-link-item">Deductions Guide</a>
+                            <a href="/taxbot?query=tax+saving" class="modal-link-item">Get Saving Advice</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/filing/step3" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Get Tips</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goal 5: Regime Comparison -->
+            <div class="feature-card-modal card-compare">
+                <div class="card-header">
+                    <div class="card-icon">⚖️</div>
+                    <h3 class="card-title">Regime Analyzer</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Compare old and new tax regimes with smart recommendations</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>⚖️ Regime Analyzer</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Make informed decisions with detailed side-by-side comparison of tax regimes and get personalized recommendations based on your financial situation.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Side-by-side tax liability comparison</li>
+                            <li>Automatic best regime detection</li>
+                            <li>Detailed savings breakdown with numbers</li>
+                            <li>Future scenario planning for next 3 years</li>
+                            <li>Switching strategy guidance</li>
+                            <li>Impact analysis of investments on both regimes</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/filing/step4" class="modal-link-item">Compare Regimes Now</a>
+                            <a href="/calculator#regime" class="modal-link-item">Use Regime Calculator</a>
+                            <a href="/learn#regime-comparison" class="modal-link-item">Regime Guide</a>
+                            <a href="/taxbot?query=regime+choice" class="modal-link-item">Get Regime Advice</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/filing/step4" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Compare Now</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goal 6: Transparency & Privacy -->
+            <div class="feature-card-modal card-privacy">
+                <div class="card-header">
+                    <div class="card-icon">🔍</div>
+                    <h3 class="card-title">Transparency Center</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Ensure transparency in calculations and maintain data privacy</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>🔍 Transparency Center</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Complete transparency in tax calculations with detailed breakdowns and enterprise-grade data privacy protection compliant with Indian laws.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Detailed calculation breakdowns step-by-step</li>
+                            <li>Full visibility into tax computation methods</li>
+                            <li>End-to-end 256-bit encryption</li>
+                            <li>GDPR & DPDP Act 2023 compliant</li>
+                            <li>Regular third-party security audits</li>
+                            <li>Data anonymization and privacy protection</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/filing/review" class="modal-link-item">View Calculation Details</a>
+                            <a href="/security" class="modal-link-item">Security Overview</a>
+                            <a href="/privacy" class="modal-link-item">Privacy Policy</a>
+                            <a href="/support#transparency" class="modal-link-item">Transparency FAQs</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/filing/review" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">View Details</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goal 7: Simple Interface -->
+            <div class="feature-card-modal card-interface">
+                <div class="card-header">
+                    <div class="card-icon">🌍</div>
+                    <h3 class="card-title">Multilingual Assistant</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Simple, multilingual interface for non-technical users</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>🌍 Multilingual Assistant</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Designed for everyone with full Hindi/English support, simple navigation, and accessibility features perfect for first-time taxpayers.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Full Hindi & English language support</li>
+                            <li>Simple step-by-step guided process</li>
+                            <li>Voice-guided assistance features</li>
+                            <li>Mobile-friendly responsive design</li>
+                            <li>Accessibility compliance (WCAG 2.1)</li>
+                            <li>Visual aids and tooltips for complex terms</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/settings/language" class="modal-link-item">Change Language</a>
+                            <a href="/settings" class="modal-link-item">Customize Interface</a>
+                            <a href="/learn#user-guide" class="modal-link-item">User Guide</a>
+                            <a href="/support#accessibility" class="modal-link-item">Accessibility Help</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/settings/language" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Change Language</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Utility Cards -->
+
+            <!-- Quick Filing Starter -->
+            <div class="feature-card-modal card-automate">
+                <div class="card-header">
+                    <div class="card-icon">🚀</div>
+                    <h3 class="card-title">Quick File</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Start your tax filing in under 5 minutes</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>🚀 Quick File</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Begin your tax filing journey with our fastest guided process. Perfect for salaried employees with simple tax situations.</p>
+                        
+                        <ul class="modal-features">
+                            <li>5-minute setup process</li>
+                            <li>Auto-import from previous returns</li>
+                            <li>Simplified form filling</li>
+                            <li>Quick review and submission</li>
+                            <li>Ideal for salaried employees</li>
+                            <li>Pre-filled data from Form-16</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/filing/quick-start" class="modal-link-item">Start Quick Filing</a>
+                            <a href="/learn#quick-file" class="modal-link-item">Quick File Guide</a>
+                            <a href="/taxbot?query=quick+file" class="modal-link-item">Quick File Help</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/filing/quick-start" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Quick Start</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tax Saving Planner -->
+            <div class="feature-card-modal card-suggestions">
+                <div class="card-header">
+                    <div class="card-icon">📈</div>
+                    <h3 class="card-title">Tax Planner</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Plan your tax savings for next year</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>📈 Tax Planner</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Strategic tax planning tool to optimize your savings for the next financial year with personalized investment recommendations.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Future tax liability projection</li>
+                            <li>Investment planning guidance</li>
+                            <li>Optimal deduction strategies</li>
+                            <li>Year-round tax planning</li>
+                            <li>Goal-based savings plans</li>
+                            <li>Retirement planning integration</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/planner" class="modal-link-item">Open Tax Planner</a>
+                            <a href="/learn#tax-planning" class="modal-link-item">Planning Guide</a>
+                            <a href="/taxbot?query=tax+planning" class="modal-link-item">Planning Advice</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/planner" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Open Planner</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Vault -->
+            <div class="feature-card-modal card-privacy">
+                <div class="card-header">
+                    <div class="card-icon">🗂️</div>
+                    <h3 class="card-title">Document Vault</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Secure storage for all your tax documents</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>🗂️ Document Vault</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Keep all your important tax documents organized and secure in one encrypted location with automatic categorization.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Encrypted document storage</li>
+                            <li>Form-16 and salary slip archive</li>
+                            <li>Investment proof organization</li>
+                            <li>Auto-categorization by type and year</li>
+                            <li>Quick search and access</li>
+                            <li>7-year retention as per tax laws</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/documents" class="modal-link-item">Access Vault</a>
+                            <a href="/documents/upload" class="modal-link-item">Upload Documents</a>
+                            <a href="/learn#document-management" class="modal-link-item">Management Guide</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/documents" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Access Vault</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Refund Tracker -->
+            <div class="feature-card-modal card-compare">
+                <div class="card-header">
+                    <div class="card-icon">💰</div>
+                    <h3 class="card-title">Refund Tracker</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Track your tax refund status in real-time</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>💰 Refund Tracker</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Monitor your tax refund status with real-time updates from the Income Tax Department and estimated processing times.</p>
+                        
+                        <ul class="modal-features">
+                            <li>Real-time refund status updates</li>
+                            <li>Processing timeline estimates</li>
+                            <li>Automatic status notifications</li>
+                            <li>Refund history tracking</li>
+                            <li>Issue resolution guidance</li>
+                            <li>Direct integration with IT portal</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/refunds" class="modal-link-item">Check Refund Status</a>
+                            <a href="/refunds/history" class="modal-link-item">View Refund History</a>
+                            <a href="/learn#refund-process" class="modal-link-item">Refund Process Guide</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/refunds" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Track Refund</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tax Calendar -->
+            <div class="feature-card-modal card-guidance">
+                <div class="card-header">
+                    <div class="card-icon">📅</div>
+                    <h3 class="card-title">Tax Calendar</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Never miss important tax deadlines</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>📅 Tax Calendar</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Stay on top of all important tax deadlines with personalized reminders and alerts for advance tax, filing, and documentation.</p>
+                        
+                        <ul class="modal-features">
+                            <li>All important tax deadlines</li>
+                            <li>Personalized reminder system</li>
+                            <li>Advance tax payment due dates</li>
+                            <li>ITR filing deadlines</li>
+                            <li>Document submission dates</li>
+                            <li>Sync with your personal calendar</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/calendar" class="modal-link-item">View Calendar</a>
+                            <a href="/settings/notifications" class="modal-link-item">Set Reminders</a>
+                            <a href="/learn#tax-deadlines" class="modal-link-item">Deadlines Guide</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/calendar" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">View Calendar</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support Center -->
+            <div class="feature-card-modal card-interface">
+                <div class="card-header">
+                    <div class="card-icon">🛟</div>
+                    <h3 class="card-title">Support Center</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-description">Get help when you need it</p>
+                </div>
+                
+                <div class="card-modal">
+                    <div class="modal-header">
+                        <h4>🛟 Support Center</h4>
+                    </div>
+                    <div class="modal-content">
+                        <p class="modal-description">Comprehensive support resources including AI assistance, human support, video tutorials, and community forums.</p>
+                        
+                        <ul class="modal-features">
+                            <li>24/7 AI TaxBot support</li>
+                            <li>Human expert assistance during business hours</li>
+                            <li>Video tutorials and step-by-step guides</li>
+                            <li>Community forums for peer help</li>
+                            <li>Live chat support for urgent issues</li>
+                            <li>Comprehensive FAQ database</li>
+                        </ul>
+                        
+                        <div class="modal-links">
+                            <h5>Quick Actions:</h5>
+                            <a href="/support" class="modal-link-item">Get Support</a>
+                            <a href="/taxbot" class="modal-link-item">Chat with TaxBot</a>
+                            <a href="/learn" class="modal-link-item">Learning Resources</a>
+                            <a href="/contact" class="modal-link-item">Contact Experts</a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="/support" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Get Help</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Section -->
+        <div style="margin-top: 3rem; padding: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 1rem; color: white;">
+            <h3 style="color: white; margin-bottom: 1rem; text-align: center;">Quick Actions</h3>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="/filing/start" class="btn btn-primary" style="background: rgba(255,255,255,0.2); border: 2px solid white;">
+                    🚀 Start New Filing
+                </a>
+                <a href="/taxbot" class="btn btn-secondary" style="background: transparent; border: 2px solid white;">
+                    💬 Ask TaxBot
+                </a>
+                <a href="/documents/upload" class="btn btn-secondary" style="background: transparent; border: 2px solid white;">
+                    📄 Upload Documents
+                </a>
+                <a href="/planner" class="btn btn-secondary" style="background: transparent; border: 2px solid white;">
+                    📈 Tax Planner
+                </a>
+                <a href="/settings" class="btn btn-secondary" style="background: transparent; border: 2px solid white;">
+                    ⚙️ Settings
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div style="margin-top: 3rem;">
+            <h3 style="margin-bottom: 1rem;">Recent Activity</h3>
+            <div style="background: white; border-radius: 0.5rem; padding: 1.5rem; border: 1px solid #e5e7eb;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #f3f4f6;">
+                    <div>
+                        <div style="font-weight: 600;">ITR for AY 2023-24</div>
+                        <div style="color: #6b7280; font-size: 0.9rem;">Filed on July 28, 2023 • Status: <span style="color: #10b981;">Processed</span></div>
+                    </div>
+                    <div style="color: #10b981; font-weight: 600;">₹8,250 Refund</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem;">
+                    <div>
+                        <div style="font-weight: 600;">ITR for AY 2022-23</div>
+                        <div style="color: #6b7280; font-size: 0.9rem;">Filed on July 15, 2022 • Status: <span style="color: #10b981;">Completed</span></div>
+                    </div>
+                    <div style="color: #10b981; font-weight: 600;">₹7,170 Refund</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-top: 1px solid #f3f4f6;">
+                    <div>
+                        <div style="font-weight: 600;">Document Upload</div>
+                        <div style="color: #6b7280; font-size: 0.9rem;">Form-16 uploaded • 2 days ago</div>
+                    </div>
+                    <div style="color: #2563eb; font-weight: 600;">Ready to File</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showComingSoon() {
+            alert('This feature is coming soon! We are working hard to bring you more amazing features.');
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            const modals = document.querySelectorAll('.card-modal');
+            modals.forEach(modal => {
+                if (!modal.parentElement.contains(event.target)) {
+                    modal.style.opacity = '0';
+                    modal.style.visibility = 'hidden';
+                }
+            });
+        });
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.feature-card-modal');
+            
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    if (!this.querySelector('.card-modal:hover')) {
+                        this.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+
+            // Keep card elevated when modal is hovered
+            const modals = document.querySelectorAll('.card-modal');
+            modals.forEach(modal => {
+                modal.addEventListener('mouseenter', function() {
+                    this.parentElement.style.transform = 'translateY(-5px)';
+                });
+                
+                modal.addEventListener('mouseleave', function() {
+                    this.parentElement.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
